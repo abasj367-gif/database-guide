@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دليل قواعد البيانات الشامل</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c14;
+    --surface: #0d1520;
+    --surface2: #111c2e;
+    --border: #1e3050;
+    --accent: #00d4ff;
+    --accent2: #00ff9d;
+    --accent3: #ff6b35;
+    --gold: #ffd166;
+    --text: #c8d8f0;
+    --text-dim: #6a8aaa;
+    --danger: #ff4757;
+    --warning: #ffa502;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    line-height: 1.8;
+  }
+
+  /* ─── GRID BG ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(8,12,20,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2rem;
+    height: 64px;
+  }
+
+  .nav-logo {
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: var(--accent);
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .nav-logo span { color: var(--accent2); }
+
+  .nav-links {
+    display: flex;
+    gap: 0.3rem;
+    list-style: none;
+    flex-wrap: wrap;
+  }
+
+  .nav-links a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 0.82rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 4px;
+    transition: all 0.2s;
+    font-weight: 600;
+  }
+
+  .nav-links a:hover {
+    color: var(--accent);
+    background: rgba(0,212,255,0.08);
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 6rem 2rem 4rem;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(0,212,255,0.12) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    animation: pulse 4s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity: 0.6; transform: translate(-50%,-50%) scale(1); }
+    50%      { opacity: 1;   transform: translate(-50%,-50%) scale(1.1); }
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.3);
+    color: var(--accent);
+    padding: 0.4rem 1.2rem;
+    border-radius: 100px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-bottom: 2rem;
+    letter-spacing: 2px;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 900;
+    line-height: 1.15;
+    margin-bottom: 1.5rem;
+    animation: fadeDown 0.7s 0.1s ease both;
+  }
+
+  .hero h1 .hl-blue  { color: var(--accent); }
+  .hero h1 .hl-green { color: var(--accent2); }
+  .hero h1 .hl-red   { color: var(--danger); }
+
+  .hero p {
+    font-size: 1.15rem;
+    color: var(--text-dim);
+    max-width: 700px;
+    margin: 0 auto 3rem;
+    animation: fadeDown 0.7s 0.2s ease both;
+  }
+
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 3rem;
+    animation: fadeDown 0.7s 0.3s ease both;
+    flex-wrap: wrap;
+  }
+
+  .hero-stat { text-align: center; }
+  .hero-stat .num { font-size: 2.2rem; font-weight: 900; color: var(--accent); font-family: 'IBM Plex Mono'; }
+  .hero-stat .lbl { font-size: 0.82rem; color: var(--text-dim); margin-top: 0.2rem; }
+
+  /* ─── SECTION ─── */
+  section {
+    position: relative;
+    z-index: 1;
+    padding: 5rem 1.5rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 4rem;
+  }
+
+  .section-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+    font-family: 'IBM Plex Mono';
+  }
+
+  .section-tag::before, .section-tag::after {
+    content: '';
+    width: 40px; height: 1px;
+    background: var(--accent);
+    opacity: 0.5;
+  }
+
+  .section-title {
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 900;
+    margin-bottom: 1rem;
+  }
+
+  .section-desc {
+    color: var(--text-dim);
+    font-size: 1rem;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  /* ─── CARDS ─── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 100px; height: 100px;
+    background: radial-gradient(circle, var(--card-color, rgba(0,212,255,0.1)) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow: 0 12px 40px rgba(0,212,255,0.1);
+  }
+
+  .card-icon {
+    width: 52px; height: 52px;
+    border-radius: 10px;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .card h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 0.7rem;
+    color: #fff;
+  }
+
+  .card p {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+
+  /* ─── BIG SECTION BLOCKS ─── */
+  .topic-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2.5rem;
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .topic-block::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 4px; height: 100%;
+    background: var(--accent);
+    border-radius: 0 16px 16px 0;
+  }
+
+  .topic-block.green::after { background: var(--accent2); }
+  .topic-block.red::after   { background: var(--danger); }
+  .topic-block.gold::after  { background: var(--gold); }
+  .topic-block.orange::after{ background: var(--accent3); }
+
+  .topic-number {
+    font-family: 'IBM Plex Mono';
+    font-size: 0.7rem;
+    color: var(--accent);
+    font-weight: 600;
+    letter-spacing: 2px;
+    margin-bottom: 0.5rem;
+  }
+
+  .topic-block.green .topic-number { color: var(--accent2); }
+  .topic-block.red .topic-number   { color: var(--danger); }
+  .topic-block.gold .topic-number  { color: var(--gold); }
+
+  .topic-block h3 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 1rem;
+  }
+
+  .topic-block p, .topic-block li {
+    color: var(--text-dim);
+    font-size: 0.95rem;
+    margin-bottom: 0.7rem;
+    line-height: 1.8;
+  }
+
+  .topic-block ul, .topic-block ol {
+    padding-right: 1.5rem;
+    margin: 0.5rem 0;
+  }
+
+  .topic-block li { margin-bottom: 0.5rem; }
+
+  .topic-block strong { color: var(--accent); font-weight: 700; }
+  .topic-block.green strong { color: var(--accent2); }
+  .topic-block.red strong   { color: var(--danger); }
+  .topic-block.gold strong  { color: var(--gold); }
+
+  /* ─── CODE BLOCKS ─── */
+  .code-block {
+    background: #050a10;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin: 1.2rem 0;
+    overflow: hidden;
+  }
+
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.6rem 1rem;
+    background: #0a1520;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .code-lang {
+    font-family: 'IBM Plex Mono';
+    font-size: 0.72rem;
+    color: var(--accent);
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+
+  .code-dots { display: flex; gap: 6px; }
+  .code-dots span {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+  .code-dots span:nth-child(1) { background: #ff5f57; }
+  .code-dots span:nth-child(2) { background: #febc2e; }
+  .code-dots span:nth-child(3) { background: #28c840; }
+
+  pre {
+    padding: 1.2rem;
+    overflow-x: auto;
+    font-family: 'IBM Plex Mono';
+    font-size: 0.82rem;
+    line-height: 1.7;
+    color: #a8d8ea;
+  }
+
+  .kw  { color: #ff79c6; }
+  .fn  { color: #50fa7b; }
+  .str { color: #f1fa8c; }
+  .cm  { color: #44475a; }
+  .num { color: #bd93f9; }
+  .tb  { color: #8be9fd; }
+  .op  { color: #ff5555; }
+
+  /* ─── COMPARISON TABLE ─── */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.5rem 0;
+    font-size: 0.9rem;
+  }
+
+  .compare-table th {
+    background: rgba(0,212,255,0.1);
+    color: var(--accent);
+    padding: 0.9rem 1rem;
+    text-align: right;
+    font-weight: 700;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .compare-table td {
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid rgba(30,48,80,0.5);
+    color: var(--text-dim);
+    vertical-align: top;
+  }
+
+  .compare-table tr:hover td { background: rgba(0,212,255,0.03); }
+  .compare-table td:first-child { color: #fff; font-weight: 600; }
+
+  /* ─── STEPS ─── */
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 1rem 0;
+  }
+
+  .step {
+    display: flex;
+    gap: 1.2rem;
+    align-items: flex-start;
+  }
+
+  .step-num {
+    flex-shrink: 0;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: rgba(0,212,255,0.1);
+    border: 2px solid var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'IBM Plex Mono';
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .step-body h4 {
+    font-weight: 700;
+    color: #fff;
+    font-size: 0.95rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .step-body p { color: var(--text-dim); font-size: 0.88rem; margin: 0; }
+
+  /* ─── WARNING BOXES ─── */
+  .alert {
+    border-radius: 10px;
+    padding: 1rem 1.3rem;
+    margin: 1rem 0;
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-start;
+    font-size: 0.9rem;
+  }
+
+  .alert-danger { background: rgba(255,71,87,0.08); border: 1px solid rgba(255,71,87,0.25); }
+  .alert-danger .alert-icon { color: var(--danger); font-size: 1.2rem; flex-shrink: 0; margin-top: 0.1rem; }
+
+  .alert-tip { background: rgba(0,255,157,0.06); border: 1px solid rgba(0,255,157,0.2); }
+  .alert-tip .alert-icon { color: var(--accent2); font-size: 1.2rem; flex-shrink: 0; margin-top: 0.1rem; }
+
+  .alert-warn { background: rgba(255,166,2,0.08); border: 1px solid rgba(255,166,2,0.25); }
+  .alert-warn .alert-icon { color: var(--warning); font-size: 1.2rem; flex-shrink: 0; margin-top: 0.1rem; }
+
+  .alert p { color: var(--text-dim); margin: 0; line-height: 1.7; }
+  .alert strong { color: #fff; }
+
+  /* ─── TAGS ─── */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.25rem 0.7rem;
+    border-radius: 100px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin: 0.2rem;
+  }
+
+  .tag-blue  { background: rgba(0,212,255,0.1);  border: 1px solid rgba(0,212,255,0.3);  color: var(--accent); }
+  .tag-green { background: rgba(0,255,157,0.1);  border: 1px solid rgba(0,255,157,0.3);  color: var(--accent2); }
+  .tag-red   { background: rgba(255,71,87,0.1);  border: 1px solid rgba(255,71,87,0.3);  color: var(--danger); }
+  .tag-gold  { background: rgba(255,209,102,0.1); border: 1px solid rgba(255,209,102,0.3); color: var(--gold); }
+
+  /* ─── DIVIDER ─── */
+  .divider {
+    border: none;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 3rem 0;
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 3rem 1rem;
+    border-top: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 0.85rem;
+  }
+
+  footer .footer-logo { font-size: 1.5rem; font-weight: 900; color: var(--accent); margin-bottom: 0.5rem; }
+
+  /* ─── TOC ─── */
+  .toc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 2rem;
+    margin-bottom: 3rem;
+  }
+
+  .toc h3 {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 1.2rem;
+    font-family: 'IBM Plex Mono';
+    letter-spacing: 1px;
+  }
+
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 0.5rem;
+  }
+
+  .toc a {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 0.87rem;
+    padding: 0.5rem 0.7rem;
+    border-radius: 7px;
+    transition: all 0.2s;
+  }
+
+  .toc a:hover { color: var(--accent); background: rgba(0,212,255,0.06); }
+  .toc a .toc-num { color: var(--accent); font-family: 'IBM Plex Mono'; font-size: 0.72rem; }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-in {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  /* ─── PROGRESS BAR ─── */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    z-index: 200;
+    transition: width 0.1s;
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .hero-stats { gap: 1.5rem; }
+    .cards-grid { grid-template-columns: 1fr; }
+    .toc-grid { grid-template-columns: 1fr; }
+  }
+
+  /* two-col layout */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+
+  .full-width { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">🗄️ DB<span>Guide</span></div>
+  <ul class="nav-links">
+    <li><a href="#intro">المقدمة</a></li>
+    <li><a href="#types">الأنواع</a></li>
+    <li><a href="#design">التصميم</a></li>
+    <li><a href="#normalization">التطبيع</a></li>
+    <li><a href="#sql">SQL</a></li>
+    <li><a href="#indexes">الفهارس</a></li>
+    <li><a href="#security">الحماية</a></li>
+    <li><a href="#backup">النسخ الاحتياطي</a></li>
+    <li><a href="#performance">الأداء</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-glow"></div>
+  <div style="position:relative;z-index:2;">
+    <div class="hero-badge">📚 الدليل الشامل لقواعد البيانات</div>
+    <h1>
+      <span class="hl-blue">بناء</span> وتصميم و<span class="hl-green">حماية</span><br>
+      قواعد <span class="hl-red">البيانات</span>
+    </h1>
+    <p>كل شيء تحتاج معرفته من الصفر — من تصميم الجداول إلى تأمين البيانات وضبط الأداء. شرح مفصل بالأمثلة العملية.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="num">9</div><div class="lbl">محاور رئيسية</div></div>
+      <div class="hero-stat"><div class="num">40+</div><div class="lbl">مثال كودي</div></div>
+      <div class="hero-stat"><div class="num">100%</div><div class="lbl">مجاني</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="full-width">
+
+  <!-- TOC -->
+  <div class="toc fade-in">
+    <h3>// فهرس المحتويات</h3>
+    <div class="toc-grid">
+      <a href="#intro"><span class="toc-num">01</span> مقدمة وأساسيات قواعد البيانات</a>
+      <a href="#types"><span class="toc-num">02</span> أنواع قواعد البيانات</a>
+      <a href="#design"><span class="toc-num">03</span> تصميم قاعدة البيانات</a>
+      <a href="#normalization"><span class="toc-num">04</span> قواعد التطبيع (Normal Forms)</a>
+      <a href="#relationships"><span class="toc-num">05</span> العلاقات بين الجداول</a>
+      <a href="#sql"><span class="toc-num">06</span> أوامر SQL الأساسية والمتقدمة</a>
+      <a href="#indexes"><span class="toc-num">07</span> الفهارس (Indexes)</a>
+      <a href="#security"><span class="toc-num">08</span> حماية قاعدة البيانات</a>
+      <a href="#backup"><span class="toc-num">09</span> النسخ الاحتياطي والاسترجاع</a>
+      <a href="#performance"><span class="toc-num">10</span> تحسين الأداء</a>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ SECTION 1 ═══════════════════ -->
+  <section id="intro">
+    <div class="section-header fade-in">
+      <div class="section-tag">01 — المقدمة</div>
+      <h2 class="section-title">ما هي قاعدة البيانات؟</h2>
+      <p class="section-desc">الأساسيات التي يجب أن يعرفها كل مطور قبل أن يبدأ</p>
+    </div>
+
+    <div class="two-col">
+      <div class="topic-block fade-in">
+        <div class="topic-number">// التعريف</div>
+        <h3>قاعدة البيانات (Database)</h3>
+        <p>هي مجموعة منظمة من البيانات يتم تخزينها والوصول إليها إلكترونياً. تُشبه مكتبة ضخمة، لكن بدلاً من الكتب، نخزن معلومات كالمستخدمين، الطلبات، المنتجات، وأي شيء تحتاج تطبيقاتك.</p>
+        <p>يتم التحكم بها عبر نظام يسمى <strong>DBMS (Database Management System)</strong> مثل MySQL، PostgreSQL، Oracle.</p>
+      </div>
+
+      <div class="topic-block green fade-in">
+        <div class="topic-number">// لماذا نستخدمها؟</div>
+        <h3>أهمية قواعد البيانات</h3>
+        <ul>
+          <li><strong>التنظيم:</strong> تخزين البيانات بشكل منظم وسهل الوصول</li>
+          <li><strong>السرعة:</strong> استرجاع ملايين السجلات في ميلي ثانية</li>
+          <li><strong>الأمان:</strong> التحكم في من يقرأ ومن يكتب</li>
+          <li><strong>التكامل:</strong> ضمان دقة وصحة البيانات دائماً</li>
+          <li><strong>المشاركة:</strong> يمكن لمستخدمين متعددين الوصول في نفس الوقت</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="topic-block fade-in">
+      <div class="topic-number">// المكونات الأساسية</div>
+      <h3>مكونات قاعدة البيانات العلائقية</h3>
+      <div class="two-col">
+        <div>
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div class="step-body">
+                <h4>الجدول (Table)</h4>
+                <p>مجموعة من البيانات المنظمة في صفوف وأعمدة، مثل ورقة Excel</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">2</div>
+              <div class="step-body">
+                <h4>العمود (Column / Field)</h4>
+                <p>يمثل خاصية معينة، مثل: الاسم، العمر، البريد الإلكتروني</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">3</div>
+              <div class="step-body">
+                <h4>الصف (Row / Record)</h4>
+                <p>يمثل سجلاً واحداً من البيانات، مثل معلومات مستخدم واحد</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">4</div>
+              <div class="step-body">
+                <h4>المفتاح الأساسي (Primary Key)</h4>
+                <p>قيمة فريدة تُعرّف كل سجل، عادةً رقم تسلسلي ID</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">5</div>
+              <div class="step-body">
+                <h4>المفتاح الأجنبي (Foreign Key)</h4>
+                <p>يربط جدولاً بآخر، يُشير إلى Primary Key في جدول آخر</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">6</div>
+              <div class="step-body">
+                <h4>الفهرس (Index)</h4>
+                <p>يسرّع عمليات البحث، مثل فهرس الكتاب في نهايته</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ═══════════════════ SECTION 2 ═══════════════════ -->
+  <section id="types">
+    <div class="section-header fade-in">
+      <div class="section-tag">02 — الأنواع</div>
+      <h2 class="section-title">أنواع قواعد البيانات</h2>
+      <p class="section-desc">اختر النوع المناسب لمشروعك</p>
+    </div>
+
+    <div class="cards-grid">
+      <div class="card fade-in" style="--card-color: rgba(0,212,255,0.12)">
+        <div class="card-icon">📊</div>
+        <h3>العلائقية (Relational)</h3>
+        <div style="margin-bottom:0.8rem">
+          <span class="tag tag-blue">MySQL</span>
+          <span class="tag tag-blue">PostgreSQL</span>
+          <span class="tag tag-blue">Oracle</span>
+          <span class="tag tag-blue">SQL Server</span>
+        </div>
+        <p>تخزن البيانات في جداول مترابطة. تستخدم SQL للاستعلام. مثالية للبيانات المنظمة والمعاملات المالية.</p>
+        <p style="margin-top:0.6rem;color:#00d4ff;font-size:0.82rem;">✅ الأكثر استخداماً في العالم</p>
+      </div>
+
+      <div class="card fade-in" style="--card-color: rgba(0,255,157,0.1)">
+        <div class="card-icon" style="background:rgba(0,255,157,0.1);border-color:rgba(0,255,157,0.2)">🍃</div>
+        <h3>NoSQL - وثائق</h3>
+        <div style="margin-bottom:0.8rem">
+          <span class="tag tag-green">MongoDB</span>
+          <span class="tag tag-green">CouchDB</span>
+          <span class="tag tag-green">Firestore</span>
+        </div>
+        <p>تخزن البيانات كوثائق JSON. مرنة جداً، لا تحتاج schema محدد مسبقاً. مثالية لتطبيقات الويب الحديثة.</p>
+        <p style="margin-top:0.6rem;color:#00ff9d;font-size:0.82rem;">✅ مرونة عالية في التطوير</p>
+      </div>
+
+      <div class="card fade-in" style="--card-color: rgba(255,209,102,0.1)">
+        <div class="card-icon" style="background:rgba(255,209,102,0.1);border-color:rgba(255,209,102,0.2)">⚡</div>
+        <h3>Key-Value</h3>
+        <div style="margin-bottom:0.8rem">
+          <span class="tag tag-gold">Redis</span>
+          <span class="tag tag-gold">Memcached</span>
+          <span class="tag tag-gold">DynamoDB</span>
+        </div>
+        <p>تخزن بيانات كأزواج مفتاح-قيمة. سرعة فائقة جداً. مثالية للـ Cache والجلسات والبيانات المؤقتة.</p>
+        <p style="margin-top:0.6rem;color:#ffd166;font-size:0.82rem;">✅ الأسرع في الاسترجاع</p>
+      </div>
+
+      <div class="card fade-in" style="--card-color: rgba(255,107,53,0.1)">
+        <div class="card-icon" style="background:rgba(255,107,53,0.1);border-color:rgba(255,107,53,0.2)">🌐</div>
+        <h3>Graph Database</h3>
+        <div style="margin-bottom:0.8rem">
+          <span class="tag tag-red">Neo4j</span>
+          <span class="tag tag-red">ArangoDB</span>
+        </div>
+        <p>تخزن البيانات كعقد ومسارات. مثالية للشبكات الاجتماعية، التوصيات، وأي بيانات معقدة العلاقات.</p>
+        <p style="margin-top:0.6rem;color:#ff6b35;font-size:0.82rem;">✅ قوية لتحليل العلاقات</p>
+      </div>
+
+      <div class="card fade-in">
+        <div class="card-icon" style="background:rgba(189,147,249,0.1);border-color:rgba(189,147,249,0.2)">📈</div>
+        <h3>Time-Series</h3>
+        <div style="margin-bottom:0.8rem">
+          <span class="tag" style="background:rgba(189,147,249,0.1);border:1px solid rgba(189,147,249,0.3);color:#bd93f9">InfluxDB</span>
+          <span class="tag" style="background:rgba(189,147,249,0.1);border:1px solid rgba(189,147,249,0.3);color:#bd93f9">TimescaleDB</span>
+        </div>
+        <p>مُحسّنة لتخزين بيانات مرتبطة بالوقت. مثالية للـ IoT، المراقبة، وبيانات البورصة.</p>
+      </div>
+
+      <div class="card fade-in">
+        <div class="card-icon" style="background:rgba(255,71,87,0.1);border-color:rgba(255,71,87,0.2)">🏛️</div>
+        <h3>Column-Family</h3>
+        <div style="margin-bottom:0.8rem">
+          <span class="tag tag-red">Cassandra</span>
+          <span class="tag tag-red">HBase</span>
+        </div>
+        <p>تخزن البيانات في أعمدة بدلاً من صفوف. مثالية للبيانات الضخمة (Big Data) وأنظمة توزيع الحمل العالي.</p>
+      </div>
+    </div>
+
+    <div class="topic-block gold fade-in" style="margin-top:2rem">
+      <div class="topic-number">// متى تختار ماذا؟</div>
+      <h3>دليل الاختيار السريع</h3>
+      <table class="compare-table">
+        <tr>
+          <th>الحالة</th>
+          <th>الاختيار الأفضل</th>
+          <th>السبب</th>
+        </tr>
+        <tr>
+          <td>تطبيق بنكي أو تجارة إلكترونية</td>
+          <td><span class="tag tag-blue">PostgreSQL / MySQL</span></td>
+          <td>يحتاج دقة وعلاقات واضحة بين البيانات</td>
+        </tr>
+        <tr>
+          <td>تطبيق مواصفات متغيرة للمنتجات</td>
+          <td><span class="tag tag-green">MongoDB</span></td>
+          <td>كل منتج له خصائص مختلفة، NoSQL أكثر مرونة</td>
+        </tr>
+        <tr>
+          <td>نظام تسجيل الدخول والجلسات</td>
+          <td><span class="tag tag-gold">Redis</span></td>
+          <td>سرعة هائلة في الاسترجاع للبيانات المؤقتة</td>
+        </tr>
+        <tr>
+          <td>شبكة اجتماعية / نظام توصيات</td>
+          <td><span class="tag tag-red">Neo4j</span></td>
+          <td>العلاقات المعقدة بين المستخدمين أساسية</td>
+        </tr>
+        <tr>
+          <td>تطبيق ملايين المستخدمين</td>
+          <td><span class="tag tag-red">Cassandra</span></td>
+          <td>مُصمم أصلاً للتوزيع والتوسع الأفقي</td>
+        </tr>
+      </table>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ═══════════════════ SECTION 3 ═══════════════════ -->
+  <section id="design">
+    <div class="section-header fade-in">
+      <div class="section-tag">03 — التصميم</div>
+      <h2 class="section-title">تصميم قاعدة البيانات</h2>
+      <p class="section-desc">الخطوات المنهجية لبناء قاعدة بيانات محكمة</p>
+    </div>
+
+    <div class="topic-block fade-in">
+      <div class="topic-number">// أنواع البيانات في SQL</div>
+      <h3>اختيار نوع البيانات الصحيح</h3>
+      <table class="compare-table">
+        <tr><th>النوع</th><th>الاستخدام</th><th>مثال</th></tr>
+        <tr><td>INT / BIGINT</td><td>أرقام صحيحة</td><td>العمر، الكمية، ID</td></tr>
+        <tr><td>DECIMAL(10,2)</td><td>أرقام عشرية دقيقة</td><td>الأسعار، الأوزان</td></tr>
+        <tr><td>VARCHAR(255)</td><td>نص متغير الطول</td><td>الاسم، البريد</td></tr>
+        <tr><td>TEXT</td><td>نص طويل جداً</td><td>الوصف، التعليقات</td></tr>
+        <tr><td>BOOLEAN</td><td>صح/خطأ</td><td>is_active، is_verified</td></tr>
+        <tr><td>DATETIME</td><td>تاريخ ووقت</td><td>created_at، birth_date</td></tr>
+        <tr><td>JSON</td><td>بيانات هيكلية</td><td>الإعدادات، metadata</td></tr>
+        <tr><td>ENUM</td><td>قيم محددة مسبقاً</td><td>status: active/inactive/banned</td></tr>
+      </table>
+    </div>
+
+    <div class="topic-block fade-in">
+      <div class="topic-number">// مثال عملي</div>
+      <h3>إنشاء قاعدة بيانات متجر إلكتروني من الصفر</h3>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <div class="code-lang">SQL — إنشاء قاعدة البيانات والجداول</div>
+        </div>
+        <pre><span class="cm">-- إنشاء قاعدة البيانات</span>
+<span class="kw">CREATE DATABASE</span> ecommerce_db
+  <span class="kw">CHARACTER SET</span> utf8mb4
+  <span class="kw">COLLATE</span> utf8mb4_unicode_ci;
+
+<span class="kw">USE</span> ecommerce_db;
+
+<span class="cm">-- جدول المستخدمين</span>
+<span class="kw">CREATE TABLE</span> <span class="tb">users</span> (
+  id          <span class="kw">BIGINT UNSIGNED</span> <span class="kw">AUTO_INCREMENT PRIMARY KEY</span>,
+  username    <span class="kw">VARCHAR</span>(<span class="num">50</span>)  <span class="kw">NOT NULL UNIQUE</span>,
+  email       <span class="kw">VARCHAR</span>(<span class="num">255</span>) <span class="kw">NOT NULL UNIQUE</span>,
+  password    <span class="kw">VARCHAR</span>(<span class="num">255</span>) <span class="kw">NOT NULL</span>,
+  full_name   <span class="kw">VARCHAR</span>(<span class="num">100</span>),
+  phone       <span class="kw">VARCHAR</span>(<span class="num">20</span>),
+  role        <span class="kw">ENUM</span>(<span class="str">'customer'</span>, <span class="str">'admin'</span>, <span class="str">'seller'</span>) <span class="kw">DEFAULT</span> <span class="str">'customer'</span>,
+  is_verified <span class="kw">BOOLEAN DEFAULT</span> <span class="kw">FALSE</span>,
+  created_at  <span class="kw">TIMESTAMP DEFAULT</span> <span class="fn">CURRENT_TIMESTAMP</span>,
+  updated_at  <span class="kw">TIMESTAMP DEFAULT</span> <span class="fn">CURRENT_TIMESTAMP</span> <span class="kw">ON UPDATE</span> <span class="fn">CURRENT_TIMESTAMP</span>
+);
+
+<span class="cm">-- جدول الفئات</span>
+<span class="kw">CREATE TABLE</span> <span class="tb">categories</span> (
+  id        <span class="kw">INT UNSIGNED AUTO_INCREMENT PRIMARY KEY</span>,
+  name      <span class="kw">VARCHAR</span>(<span class="num">100</span>) <span class="kw">NOT NULL</span>,
+  slug      <span class="kw">VARCHAR</span>(<span class="num">100</span>) <span class="kw">UNIQUE NOT NULL</span>,
+  parent_id <span class="kw">INT UNSIGNED</span> <span class="kw">DEFAULT NULL</span>,
+  <span class="kw">FOREIGN KEY</span> (parent_id) <span class="kw">REFERENCES</span> <span class="tb">categories</span>(id)
+);
+
+<span class="cm">-- جدول المنتجات</span>
+<span class="kw">CREATE TABLE</span> <span class="tb">products</span> (
+  id           <span class="kw">BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY</span>,
+  category_id  <span class="kw">INT UNSIGNED NOT NULL</span>,
+  name         <span class="kw">VARCHAR</span>(<span class="num">200</span>) <span class="kw">NOT NULL</span>,
+  description  <span class="kw">TEXT</span>,
+  price        <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>) <span class="kw">NOT NULL</span>,
+  stock        <span class="kw">INT UNSIGNED DEFAULT</span> <span class="num">0</span>,
+  images       <span class="kw">JSON</span>,
+  is_active    <span class="kw">BOOLEAN DEFAULT TRUE</span>,
+  created_at   <span class="kw">TIMESTAMP DEFAULT</span> <span class="fn">CURRENT_TIMESTAMP</span>,
+  <span class="kw">FOREIGN KEY</span> (category_id) <span class="kw">REFERENCES</span> <span class="tb">categories</span>(id)
+);
+
+<span class="cm">-- جدول الطلبات</span>
+<span class="kw">CREATE TABLE</span> <span class="tb">orders</span> (
+  id           <span class="kw">BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY</span>,
+  user_id      <span class="kw">BIGINT UNSIGNED NOT NULL</span>,
+  total_price  <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>) <span class="kw">NOT NULL</span>,
+  status       <span class="kw">ENUM</span>(<span class="str">'pending'</span>,<span class="str">'paid'</span>,<span class="str">'shipped'</span>,<span class="str">'delivered'</span>,<span class="str">'cancelled'</span>) <span class="kw">DEFAULT</span> <span class="str">'pending'</span>,
+  created_at   <span class="kw">TIMESTAMP DEFAULT</span> <span class="fn">CURRENT_TIMESTAMP</span>,
+  <span class="kw">FOREIGN KEY</span> (user_id) <span class="kw">REFERENCES</span> <span class="tb">users</span>(id)
+);
+
+<span class="cm">-- جدول عناصر الطلب (Many-to-Many بين orders و products)</span>
+<span class="kw">CREATE TABLE</span> <span class="tb">order_items</span> (
+  id         <span class="kw">BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY</span>,
+  order_id   <span class="kw">BIGINT UNSIGNED NOT NULL</span>,
+  product_id <span class="kw">BIGINT UNSIGNED NOT NULL</span>,
+  quantity   <span class="kw">INT UNSIGNED NOT NULL DEFAULT</span> <span class="num">1</span>,
+  unit_price <span class="kw">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>) <span class="kw">NOT NULL</span>,
+  <span class="kw">FOREIGN KEY</span> (order_id)   <span class="kw">REFERENCES</span> <span class="tb">orders</span>(id)   <span class="kw">ON DELETE CASCADE</span>,
+  <span class="kw">FOREIGN KEY</span> (product_id) <span class="kw">REFERENCES</span> <span class="tb">products</span>(id) <span class="kw">ON DELETE RESTRICT</span>
+);</pre>
+      </div>
+    </div>
+
+    <div class="alert alert-tip fade-in">
+      <div class="alert-icon">💡</div>
+      <p><strong>نصيحة:</strong> دائماً استخدم <strong>UNSIGNED</strong> لأعمدة الـ ID لأنها لن تكون أرقاماً سالبة، هذا يُضاعف النطاق المتاح. واستخدم <strong>BIGINT</strong> بدلاً من <strong>INT</strong> للجداول التي ستكبر بسرعة.</p>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ═══════════════════ SECTION 4 ═══════════════════ -->
+  <section id="normalization">
+    <div class="section-header fade-in">
+      <div class="section-tag">04 — التطبيع</div>
+      <h2 class="section-title">قواعد التطبيع (Normalization)</h2>
+      <p class="section-desc">لتجنب تكرار البيانات وضمان تناسقها</p>
+    </div>
+
+    <div class="topic-block fade-in">
+      <div class="topic-number">// 1NF</div>
+      <h3>الشكل الأول (First Normal Form)</h3>
+      <p><strong>القاعدة:</strong> كل خلية تحتوي قيمة واحدة فقط. لا مصفوفات، لا قوائم داخل خلية.</p>
+      <div class="two-col">
+        <div>
+          <p style="color:var(--danger);font-size:0.85rem;margin-bottom:0.5rem">❌ خطأ — بيانات متعددة في خلية</p>
+          <div class="code-block">
+            <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><div class="code-lang">BAD</div></div>
+            <pre>orders: id=1, products=<span class="op">"هاتف, لابتوب, سماعة"</span></pre>
+          </div>
+        </div>
+        <div>
+          <p style="color:var(--accent2);font-size:0.85rem;margin-bottom:0.5rem">✅ صحيح — جدول منفصل</p>
+          <div class="code-block">
+            <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><div class="code-lang">GOOD</div></div>
+            <pre>order_items: order_id, product_id, qty</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="topic-block green fade-in">
+      <div class="topic-number">// 2NF</div>
+      <h3>الشكل الثاني (Second Normal Form)</h3>
+      <p><strong>القاعدة:</strong> يجب أن يكون في الشكل الأول + كل عمود غير مفتاح يعتمد على المفتاح بأكمله.</p>
+      <div class="two-col">
+        <div>
+          <p style="color:var(--danger);font-size:0.85rem;margin-bottom:0.5rem">❌ اسم المنتج لا يعتمد على order_id</p>
+          <div class="code-block">
+            <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><div class="code-lang">BAD</div></div>
+            <pre>order_items(order_id, product_id,
+  <span class="op">product_name</span>, quantity, price)</pre>
+          </div>
+        </div>
+        <div>
+          <p style="color:var(--accent2);font-size:0.85rem;margin-bottom:0.5rem">✅ اسم المنتج في جدول المنتجات</p>
+          <div class="code-block">
+            <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><div class="code-lang">GOOD</div></div>
+            <pre>order_items(order_id, product_id, qty)
+products(id, <span class="fn">product_name</span>, price)</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="topic-block fade-in">
+      <div class="topic-number">// 3NF</div>
+      <h3>الشكل الثالث (Third Normal Form)</h3>
+      <p><strong>القاعدة:</strong> في الشكل الثاني + لا يوجد اعتماد متعدٍ (كل عمود يعتمد على المفتاح مباشرةً، لا على عمود آخر).</p>
+      <div class="two-col">
+        <div>
+          <p style="color:var(--danger);font-size:0.85rem;margin-bottom:0.5rem">❌ اسم المدينة يعتمد على zip_code لا على user_id</p>
+          <div class="code-block">
+            <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><div class="code-lang">BAD</div></div>
+            <pre>users(id, name, zip_code, <span class="op">city_name</span>)</pre>
+          </div>
+        </div>
+        <div>
+          <p style="color:var(--accent2);font-size:0.85rem;margin-bottom:0.5rem">✅ جدول منفصل للمدن</p>
+          <div class="code-block">
+            <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><div class="code-lang">GOOD</div></div>
+            <pre>users(id, name, zip_code)
+cities(zip_code, <span class="fn">city_name</span>)</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert alert-warn fade-in">
+      <div class="alert-icon">⚠️</div>
+      <p><strong>تنبيه مهم:</strong> التطبيع الزائد يُسبب بطئاً في الاستعلامات بسبب كثرة الـ JOINs. أحياناً <strong>denormalization</strong> مقصودة في قواعد البيانات الضخمة لتحسين الأداء. التوازن هو المفتاح.</p>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ═══════════════════ SECTION 5 ═══════════════════ -->
+  <section id="relationships">
+    <div class="section-header fade-in">
+      <div class="section-tag">05 — العلاقات</div>
+      <h2 class="section-title">العلاقات بين الجداول</h2>
+      <p class="section-desc">كيف تربط جداولك ببعض بشكل صحيح</p>
+    </div>
+
+    <div class="cards-grid">
+      <div class="card fade-in">
+        <div class="card-icon">1️⃣</div>
+        <h3>One-to-One (واحد لواحد)</h3>
+        <p>كل سجل في الجدول الأول يرتبط بسجل واحد في الثاني. مثال: مستخدم ←→ ملف تعريف مفصّل.</p>
+        <div class="code-block" style="margin-top:1rem">
+          <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><div class="code-lang">SQL</div></div>
+          <pre><span class="kw">CREATE TABLE</span> <span class="tb">user_profiles</span> (
+  user_id  <span class="kw">BIGINT UNSIGNED PRIMARY KEY</span>,
+  bio      <span class="kw">TEXT</span>,
+  avatar   <span class="kw">VARCHAR</span>(<span class="num">255</span>),
+  <span class="kw">FOREIGN KEY</span>(user_id) <span class="kw">REFERENCES</span> <span class="tb">users</span>(id)
+);</pre>
+        </div>
+      </div>
+
+      <div class="card fade-in">
+        <div class="card-icon">🔢</div>
+        <h3>One-to-Many (واحد لكثير)</h3>
+        <p>الأكثر شيوعاً. مستخدم واحد ←→ طلبات كثيرة. فئة واحدة ←→ منتجات كثيرة.</p>
+        <div class="code-block" style="margin-top:1rem">
+          <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><div class="code-lang">SQL</div></div>
+          <pre><span class="kw">SELECT</span> u.name, <span class="fn">COUNT</span>(o.id) <span class="kw">as</span> total_orders
+<span class="kw">FROM</span> <span class="tb">users</span> u
+<span class="kw">LEFT JOIN</span> <span class="tb">orders</span> o <span class="kw">ON</span> u.id = o.user_id
+<span class="kw">GROUP BY</span> u.id;</pre>
+        </div>
+      </div>
+
+      <div class="card fade-in">
+        <div class="card-icon">🔄</div>
+        <h3>Many-to-Many (كثير لكثير)</h3>
+        <p>طالب ←→ مادة دراسية (طالب يدرس مواد متعددة، مادة يدرسها طلاب متعددون). يحتاج جدول وسيط.</p>
+        <div class="code-block" style="margin-top:1rem">
+          <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><div class="code-lang">SQL</div></div>
+          <pre><span class="cm">-- جدول وسيط</span>
+<span class="kw">CREATE TABLE</span> <span class="tb">student_courses</span> (
+  student_id <span class="kw">INT</span>,
+  course_id  <span class="kw">INT</span>,
+  enrolled_at <span class="kw">DATE</span>,
+  <span class="kw">PRIMARY KEY</span>(student_id, course_id)
+);</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ═══════════════════ SECTION 6 ═══════════════════ -->
+  <section id="sql">
+    <div class="section-header fade-in">
+      <div class="section-tag">06 — SQL</div>
+      <h2 class="section-title">أوامر SQL الأساسية والمتقدمة</h2>
+      <p class="section-desc">من SELECT البسيطة إلى الاستعلامات المعقدة</p>
+    </div>
+
+    <div class="topic-block fade-in">
+      <div class="topic-number">// CRUD الأساسي</div>
+      <h3>إنشاء، قراءة، تحديث، حذف البيانات</h3>
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><div class="code-lang">SQL — CRUD Operations</div></div>
+        <pre><span class="cm">-- إضافة مستخدم جديد</span>
+<span class="kw">INSERT INTO</span> <span class="tb">users</span> (username, email, password, full_name)
+<span class="kw">VALUES</span> (<span class="str">'ahmad_k'</span>, <span class="str">'ahmad@example.com'</span>, <span class="fn">SHA2</span>(<span class="str">'mypassword', 256</span>), <span class="str">'أحمد خالد'</span>);
+
+<span class="cm">-- قراءة مستخدم بشرط</span>
+<span class="kw">SELECT</span> id, username, email, created_at
+<span class="kw">FROM</span> <span class="tb">users</span>
+<span class="kw">WHERE</span> is_verified = <span class="kw">TRUE</span>
+  <span class="kw">AND</span> role = <span class="str">'customer'</span>
+<span class="kw">ORDER BY</span> created_at <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">10</span> <span class="kw">OFFSET</span> <span class="num">0</span>;
+
+<span class="cm">-- تحديث بيانات</span>
+<span class="kw">UPDATE</span> <span class="tb">users</span>
+<span class="kw">SET</span> is_verified = <span class="kw">TRUE</span>, updated_at = <span class="fn">NOW</span>()
+<span class="kw">WHERE</span> email = <span class="str">'ahmad@example.com'</span>;
+
+<span class="cm">-- حذف (Soft Delete — الأفضل)</span>
+<span class="kw">ALTER TABLE</span> <span class="tb">users</span> <span class="kw">ADD</span> deleted_at <span class="kw">TIMESTAMP NULL DEFAULT NULL</span>;
+<span class="kw">UPDATE</span> <span class="tb">users</span> <span class="kw">SET</span> deleted_at = <span class="fn">NOW</span>() <span class="kw">WHERE</span> id = <span class="num">5</span>;
+<span class="cm">-- لا تحذف فعلياً، فقط ضع وقت الحذف</span></pre>
+      </div>
+    </div>
+
+    <div class="topic-block green fade-in">
+      <div class="topic-number">// الاستعلامات المتقدمة</div>
+      <h3>JOINs والـ Subqueries والـ Aggregation</h3>
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><div class="code-lang">SQL — Advanced Queries</div></div>
+        <pre><span class="cm">-- 1. JOIN - أعطني بيانات الطلبات مع اسم المستخدم</span>
+<span class="kw">SELECT</span>
+  o.id        <span class="kw">AS</span> order_id,
+  u.full_name <span class="kw">AS</span> customer,
+  u.email,
+  o.total_price,
+  o.status,
+  o.created_at
+<span class="kw">FROM</span> <span class="tb">orders</span> o
+<span class="kw">INNER JOIN</span> <span class="tb">users</span> u <span class="kw">ON</span> o.user_id = u.id
+<span class="kw">WHERE</span> o.status = <span class="str">'pending'</span>
+<span class="kw">ORDER BY</span> o.created_at <span class="kw">DESC</span>;
+
+<span class="cm">-- 2. GROUP BY مع HAVING</span>
+<span class="kw">SELECT</span>
+  u.full_name,
+  <span class="fn">COUNT</span>(o.id)         <span class="kw">AS</span> total_orders,
+  <span class="fn">SUM</span>(o.total_price)  <span class="kw">AS</span> total_spent,
+  <span class="fn">AVG</span>(o.total_price)  <span class="kw">AS</span> avg_order
+<span class="kw">FROM</span> <span class="tb">users</span> u
+<span class="kw">JOIN</span> <span class="tb">orders</span> o <span class="kw">ON</span> u.id = o.user_id
+<span class="kw">GROUP BY</span> u.id
+<span class="kw">HAVING</span> total_orders > <span class="num">5</span>
+<span class="kw">ORDER BY</span> total_spent <span class="kw">DESC</span>;
+
+<span class="cm">-- 3. Subquery - المنتجات التي لم تُطلب أبداً</span>
+<span class="kw">SELECT</span> id, name, price
+<span class="kw">FROM</span> <span class="tb">products</span>
+<span class="kw">WHERE</span> id <span class="kw">NOT IN</span> (
+  <span class="kw">SELECT DISTINCT</span> product_id
+  <span class="kw">FROM</span> <span class="tb">order_items</span>
+);
+
+<span class="cm">-- 4. Window Function - ترتيب المنتجات داخل كل فئة</span>
+<span class="kw">SELECT</span>
+  name,
+  category_id,
+  price,
+  <span class="fn">RANK</span>() <span class="kw">OVER</span> (
+    <span class="kw">PARTITION BY</span> category_id
+    <span class="kw">ORDER BY</span> price <span class="kw">DESC</span>
+  ) <span class="kw">AS</span> price_rank
+<span class="kw">FROM</span> <span class="tb">products</span>;
+
+<span class="cm">-- 5. CTE (Common Table Expression) - تقرير يومي</span>
+<span class="kw">WITH</span> daily_sales <span class="kw">AS</span> (
+  <span class="kw">SELECT</span>
+    <span class="fn">DATE</span>(created_at) <span class="kw">AS</span> sale_date,
+    <span class="fn">COUNT</span>(*) <span class="kw">AS</span> orders_count,
+    <span class="fn">SUM</span>(total_price) <span class="kw">AS</span> revenue
+  <span class="kw">FROM</span> <span class="tb">orders</span>
+  <span class="kw">WHERE</span> status = <span class="str">'delivered'</span>
+  <span class="kw">GROUP BY</span> <span class="fn">DATE</span>(created_at)
+)
+<span class="kw">SELECT</span> *, revenue - <span class="fn">LAG</span>(revenue) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> sale_date) <span class="kw">AS</span> growth
+<span class="kw">FROM</span> daily_sales;</pre>
+      </div>
+    </div>
+
+    <div class="topic-block fade-in">
+      <div class="topic-number">// Transactions</div>
+      <h3>المعاملات (Transactions) — ACID</h3>
+      <p>المعاملات تضمن أن مجموعة من العمليات تنفذ كلها أو لا شيء. هذا مهم جداً في العمليات المالية.</p>
+      <p><strong>ACID:</strong> Atomicity (كل أو لا شيء) | Consistency (تناسق) | Isolation (عزل) | Durability (استمرارية)</p>
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><div class="code-lang">SQL — Transaction Example</div></div>
+        <pre><span class="cm">-- تحويل مبلغ من حساب لآخر</span>
+<span class="kw">START TRANSACTION</span>;
+
+<span class="kw">UPDATE</span> <span class="tb">accounts</span> <span class="kw">SET</span> balance = balance - <span class="num">500</span> <span class="kw">WHERE</span> id = <span class="num">1</span>;
+<span class="kw">UPDATE</span> <span class="tb">accounts</span> <span class="kw">SET</span> balance = balance + <span class="num">500</span> <span class="kw">WHERE</span> id = <span class="num">2</span>;
+
+<span class="cm">-- تحقق من أن الرصيد لا يزال إيجابياً</span>
+<span class="kw">IF</span> (<span class="kw">SELECT</span> balance <span class="kw">FROM</span> <span class="tb">accounts</span> <span class="kw">WHERE</span> id = <span class="num">1</span>) >= <span class="num">0</span> <span class="kw">THEN</span>
+  <span class="kw">COMMIT</span>;   <span class="cm">-- نفّذ العملية</span>
+<span class="kw">ELSE</span>
+  <span class="kw">ROLLBACK</span>; <span class="cm">-- تراجع عن كل شيء</span>
+<span class="kw">END IF</span>;</pre>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ═══════════════════ SECTION 7 ═══════════════════ -->
+  <section id="indexes">
+    <div class="section-header fade-in">
+      <div class="section-tag">07 — الفهارس</div>
+      <h2 class="section-title">الفهارس (Indexes)</h2>
+      <p class="section-desc">أداة الأداء الأهم في قواعد البيانات</p>
+    </div>
+
+    <div class="topic-block fade-in">
+      <div class="topic-number">// المفهوم</div>
+      <h3>كيف تعمل الفهارس؟</h3>
+      <p>الفهرس مثل فهرس الكتاب. بدونه، يجب على قاعدة البيانات قراءة كل سجل (Full Table Scan). معه، تقفز مباشرة للسجل المطلوب. الفرق: <strong>بحث في مليون سجل خلال ميلي ثانية بدلاً من ثوانٍ!</strong></p>
+      <div class="alert alert-warn fade-in">
+        <div class="alert-icon">⚠️</div>
+        <p><strong>تكلفة الفهارس:</strong> الفهرس يُسرّع القراءة لكنه يُبطئ الكتابة قليلاً لأن كل INSERT/UPDATE/DELETE يُحدّث الفهرس أيضاً. لا تضع فهرساً على كل عمود!</p>
+      </div>
+    </div>
+
+    <div class="topic-block green fade-in">
+      <div class="topic-number">// أنواع الفهارس</div>
+      <h3>متى تستخدم أي نوع؟</h3>
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><div class="code-lang">SQL — Index Types</div></div>
+        <pre><span class="cm">-- 1. PRIMARY KEY — فهرس أساسي تلقائي (يُنشأ مع الجدول)</span>
+<span class="cm">-- كل جدول يحتوي واحداً فقط</span>
+
+<span class="cm">-- 2. UNIQUE INDEX — قيم غير مكررة + سرعة</span>
+<span class="kw">CREATE UNIQUE INDEX</span> idx_users_email
+  <span class="kw">ON</span> <span class="tb">users</span>(email);
+
+<span class="cm">-- 3. Regular INDEX — لأعمدة البحث الشائعة</span>
+<span class="kw">CREATE INDEX</span> idx_orders_user_id
+  <span class="kw">ON</span> <span class="tb">orders</span>(user_id);
+
+<span class="kw">CREATE INDEX</span> idx_orders_status
+  <span class="kw">ON</span> <span class="tb">orders</span>(status);
+
+<span class="cm">-- 4. Composite INDEX — لعمليات WHERE متعددة</span>
+<span class="kw">CREATE INDEX</span> idx_orders_user_status
+  <span class="kw">ON</span> <span class="tb">orders</span>(user_id, status);
+<span class="cm">-- يُفيد: WHERE user_id=1 AND status='paid'</span>
+
+<span class="cm">-- 5. FULLTEXT INDEX — للبحث النصي</span>
+<span class="kw">CREATE FULLTEXT INDEX</span> idx_products_search
+  <span class="kw">ON</span> <span class="tb">products</span>(name, description);
+
+<span class="cm">-- استخدامه:</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tb">products</span>
+<span class="kw">WHERE MATCH</span>(name, description) <span class="kw">AGAINST</span>(<span class="str">'هاتف سامسونج'</span> <span class="kw">IN BOOLEAN MODE</span>);
+
+<span class="cm">-- عرض الفهارس الموجودة</span>
+<span class="kw">SHOW INDEX FROM</span> <span class="tb">orders</span>;
+
+<span class="cm">-- تحليل أداء استعلام (ضروري!)</span>
+<span class="kw">EXPLAIN SELECT</span> * <span class="kw">FROM</span> <span class="tb">orders</span>
+<span class="kw">WHERE</span> user_id = <span class="num">42</span> <span class="kw">AND</span> status = <span class="str">'paid'</span>;</pre>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ═══════════════════ SECTION 8 - SECURITY ═══════════════════ -->
+  <section id="security">
+    <div class="section-header fade-in">
+      <div class="section-tag">08 — الحماية 🔐</div>
+      <h2 class="section-title">حماية قاعدة البيانات</h2>
+      <p class="section-desc">الموضوع الأهم — أخطاء هنا تعني اختراق كامل</p>
+    </div>
+
+    <!-- SQL INJECTION -->
+    <div class="topic-block red fade-in">
+      <div class="topic-number">// الخطر الأول</div>
+      <h3>💉 SQL Injection — أخطر ثغرة في التاريخ</h3>
+      <p>المهاجم يُدرج كود SQL في حقل الإدخال لتغيير الاستعلام. هذا وحده سبّب اختراق ملايين قواعد البيانات.</p>
+      <div class="two-col">
+        <div>
+          <p style="color:var(--danger);font-size:0.85rem;margin-bottom:0.5rem">❌ كود خطير جداً</p>
+          <div class="code-block">
+            <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><div class="code-lang">PHP — VULNERABLE</div></div>
+            <pre><span class="cm">// المهاجم يُدخل: ' OR '1'='1</span>
+<span class="op">$query</span> = <span class="str">"SELECT * FROM users WHERE email='"</span>
+       . <span class="op">$_POST['email']</span>
+       . <span class="str">"'"</span>;
+<span class="cm">// النتيجة: يجلب كل المستخدمين!</span></pre>
+          </div>
+        </div>
+        <div>
+          <p style="color:var(--accent2);font-size:0.85rem;margin-bottom:0.5rem">✅ Prepared Statements — آمن دائماً</p>
+          <div class="code-block">
+            <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><div class="code-lang">PHP — SAFE</div></div>
+            <pre><span class="op">$stmt</span> = <span class="op">$pdo</span>-><span class="fn">prepare</span>(
+  <span class="str">"SELECT * FROM users WHERE email = ?"</span>
+);
+<span class="op">$stmt</span>-><span class="fn">execute</span>([<span class="op">$_POST['email']</span>]);
+<span class="op">$user</span> = <span class="op">$stmt</span>-><span class="fn">fetch</span>();</pre>
+          </div>
+        </div>
+      </div>
+      <div class="code-block" style="margin-top:1rem">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><div class="code-lang">Node.js — Prepared Statements</div></div>
+        <pre><span class="cm">// في Node.js مع mysql2</span>
+<span class="kw">const</span> [rows] = <span class="kw">await</span> <span class="op">db</span>.<span class="fn">execute</span>(
+  <span class="str">'SELECT * FROM users WHERE email = ? AND password = ?'</span>,
+  [email, hashedPassword]  <span class="cm">// لا تضع مباشرة في الاستعلام</span>
+);
+
+<span class="cm">// في Python مع mysql-connector</span>
+cursor.<span class="fn">execute</span>(
+  <span class="str">"SELECT * FROM users WHERE email = %s"</span>,
+  (email,)
+)</pre>
+      </div>
+    </div>
+
+    <!-- PASSWORDS -->
+    <div class="topic-block fade-in">
+      <div class="topic-number">// كلمات المرور</div>
+      <h3>🔑 تخزين كلمات المرور بأمان</h3>
+      <p><strong>القاعدة الذهبية:</strong> لا تخزن كلمة المرور أبداً كنص عادي. حتى MD5 و SHA1 خطيرة الآن. استخدم bcrypt أو Argon2.</p>
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><div class="code-lang">Node.js — bcrypt</div></div>
+        <pre><span class="kw">const</span> bcrypt = <span class="fn">require</span>(<span class="str">'bcrypt'</span>);
+<span class="kw">const</span> SALT_ROUNDS = <span class="num">12</span>; <span class="cm">// كلما ارتفع كلما صعبت الكسر</span>
+
+<span class="cm">// عند التسجيل</span>
+<span class="kw">const</span> hashedPassword = <span class="kw">await</span> bcrypt.<span class="fn">hash</span>(plainPassword, SALT_ROUNDS);
+<span class="kw">await</span> db.<span class="fn">execute</span>(<span class="str">'INSERT INTO users (password) VALUES (?)'</span>, [hashedPassword]);
+
+<span class="cm">// عند تسجيل الدخول</span>
+<span class="kw">const</span> [user] = <span class="kw">await</span> db.<span class="fn">execute</span>(
+  <span class="str">'SELECT * FROM users WHERE email = ?'</span>, [email]
+);
+<span class="kw">const</span> isValid = <span class="kw">await</span> bcrypt.<span class="fn">compare</span>(plainPassword, user.password);
+<span class="cm">// ✅ لا تُقارن بنفسك — خطأ timing attack</span></pre>
+      </div>
+    </div>
+
+    <!-- USER PERMISSIONS -->
+    <div class="topic-block green fade-in">
+      <div class="topic-number">// صلاحيات المستخدمين</div>
+      <h3>👤 إدارة صلاحيات قاعدة البيانات</h3>
+      <p>لا تستخدم <strong>root</strong> في تطبيقاتك أبداً. أنشئ مستخدمين بصلاحيات محدودة لكل خدمة.</p>
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><div class="code-lang">SQL — User Management</div></div>
+        <pre><span class="cm">-- إنشاء مستخدم للتطبيق (ليس root)</span>
+<span class="kw">CREATE USER</span> <span class="str">'app_user'</span>@<span class="str">'localhost'</span>
+  <span class="kw">IDENTIFIED BY</span> <span class="str">'StrongP@ssword123!'</span>;
+
+<span class="cm">-- أعطه فقط ما يحتاجه</span>
+<span class="kw">GRANT SELECT</span>, <span class="kw">INSERT</span>, <span class="kw">UPDATE</span>, <span class="kw">DELETE</span>
+  <span class="kw">ON</span> ecommerce_db.*
+  <span class="kw">TO</span> <span class="str">'app_user'</span>@<span class="str">'localhost'</span>;
+
+<span class="cm">-- مستخدم للقراءة فقط (للتقارير)</span>
+<span class="kw">CREATE USER</span> <span class="str">'report_user'</span>@<span class="str">'localhost'</span>
+  <span class="kw">IDENTIFIED BY</span> <span class="str">'ReportP@ss456!'</span>;
+<span class="kw">GRANT SELECT ON</span> ecommerce_db.* <span class="kw">TO</span> <span class="str">'report_user'</span>@<span class="str">'localhost'</span>;
+
+<span class="cm">-- إلغاء صلاحية</span>
+<span class="kw">REVOKE DELETE ON</span> ecommerce_db.* <span class="kw">FROM</span> <span class="str">'app_user'</span>@<span class="str">'localhost'</span>;
+
+<span class="cm">-- تطبيق الصلاحيات</span>
+<span class="kw">FLUSH PRIVILEGES</span>;
+
+<span class="cm">-- عرض صلاحيات مستخدم</span>
+<span class="kw">SHOW GRANTS FOR</span> <span class="str">'app_user'</span>@<span class="str">'localhost'</span>;</pre>
+      </div>
+    </div>
+
+    <!-- ENCRYPTION -->
+    <div class="topic-block gold fade-in">
+      <div class="topic-number">// التشفير</div>
+      <h3>🔒 تشفير البيانات الحساسة</h3>
+      <p>بعض البيانات يجب تشفيرها حتى لو اختُرقت قاعدة البيانات. مثل: أرقام البطاقات البنكية، الأرقام الوطنية.</p>
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><div class="code-lang">SQL — Encryption at Column Level</div></div>
+        <pre><span class="cm">-- في MySQL — تشفير عمود</span>
+<span class="kw">INSERT INTO</span> <span class="tb">payment_methods</span> (user_id, card_number)
+<span class="kw">VALUES</span> (<span class="num">1</span>, <span class="fn">AES_ENCRYPT</span>(<span class="str">'4111111111111111'</span>, <span class="str">'your-secret-key'</span>));
+
+<span class="cm">-- فك التشفير</span>
+<span class="kw">SELECT</span> <span class="fn">AES_DECRYPT</span>(card_number, <span class="str">'your-secret-key'</span>) <span class="kw">AS</span> card
+<span class="kw">FROM</span> <span class="tb">payment_methods</span> <span class="kw">WHERE</span> user_id = <span class="num">1</span>;
+
+<span class="cm">-- الأفضل: تشفير كامل للقرص (عبر OS أو Cloud)</span>
+<span class="cm">-- MySQL 8: innodb_encrypt_tables = ON</span></pre>
+      </div>
+    </div>
+
+    <!-- AUDIT LOG -->
+    <div class="topic-block fade-in">
+      <div class="topic-number">// سجل التدقيق</div>
+      <h3>📋 Audit Log — تتبع كل تغيير</h3>
+      <p>سجّل كل عملية حذف أو تعديل حساسة. هذا يساعدك في اكتشاف الاختراقات وإثبات الامتثال.</p>
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><div class="code-lang">SQL — Audit Trigger</div></div>
+        <pre><span class="cm">-- جدول سجل التدقيق</span>
+<span class="kw">CREATE TABLE</span> <span class="tb">audit_log</span> (
+  id         <span class="kw">BIGINT AUTO_INCREMENT PRIMARY KEY</span>,
+  table_name <span class="kw">VARCHAR</span>(<span class="num">50</span>),
+  action     <span class="kw">ENUM</span>(<span class="str">'INSERT'</span>,<span class="str">'UPDATE'</span>,<span class="str">'DELETE'</span>),
+  record_id  <span class="kw">BIGINT</span>,
+  old_data   <span class="kw">JSON</span>,
+  new_data   <span class="kw">JSON</span>,
+  performed_by <span class="kw">BIGINT</span>,
+  performed_at <span class="kw">TIMESTAMP DEFAULT</span> <span class="fn">CURRENT_TIMESTAMP</span>
+);
+
+<span class="cm">-- Trigger تلقائي على حذف المستخدم</span>
+<span class="kw">CREATE TRIGGER</span> <span class="fn">after_user_delete</span>
+<span class="kw">AFTER DELETE ON</span> <span class="tb">users</span>
+<span class="kw">FOR EACH ROW</span>
+<span class="kw">BEGIN</span>
+  <span class="kw">INSERT INTO</span> <span class="tb">audit_log</span>(table_name, action, record_id, old_data)
+  <span class="kw">VALUES</span>(<span class="str">'users'</span>, <span class="str">'DELETE'</span>, <span class="kw">OLD</span>.id,
+    <span class="fn">JSON_OBJECT</span>(<span class="str">'email'</span>, <span class="kw">OLD</span>.email, <span class="str">'username'</span>, <span class="kw">OLD</span>.username));
+<span class="kw">END</span>;</pre>
+      </div>
+    </div>
+
+    <!-- SECURITY CHECKLIST -->
+    <div class="topic-block red fade-in">
+      <div class="topic-number">// قائمة التحقق</div>
+      <h3>🛡️ قائمة أمان قاعدة البيانات الكاملة</h3>
+      <div class="two-col">
+        <ul>
+          <li><strong>✅ استخدم Prepared Statements دائماً</strong></li>
+          <li><strong>✅ hash كلمات المرور بـ bcrypt/Argon2</strong></li>
+          <li><strong>✅ لا تستخدم root في التطبيق</strong></li>
+          <li><strong>✅ شفّر الاتصال بـ SSL/TLS</strong></li>
+          <li><strong>✅ لا تكشف قاعدة البيانات للإنترنت مباشرة</strong></li>
+          <li><strong>✅ أغلق المنفذ 3306 من الخارج (Firewall)</strong></li>
+          <li><strong>✅ احذف المستخدمين الافتراضيين (anonymous)</strong></li>
+        </ul>
+        <ul>
+          <li><strong>✅ استخدم الأقل من الصلاحيات (Principle of Least Privilege)</strong></li>
+          <li><strong>✅ فعّل تسجيل الأخطاء والوصول</strong></li>
+          <li><strong>✅ غيّر كلمات المرور دورياً</strong></li>
+          <li><strong>✅ شفّر البيانات الحساسة في الأعمدة</strong></li>
+          <li><strong>✅ راجع الصلاحيات كل 3 أشهر</strong></li>
+          <li><strong>✅ نسخ احتياطية مشفرة ومختبرة</strong></li>
+          <li><strong>✅ استخدم VPN للاتصال بالخوادم</strong></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ═══════════════════ SECTION 9 - BACKUP ═══════════════════ -->
+  <section id="backup">
+    <div class="section-header fade-in">
+      <div class="section-tag">09 — النسخ الاحتياطي</div>
+      <h2 class="section-title">النسخ الاحتياطي والاسترجاع</h2>
+      <p class="section-desc">البيانات التي لا تملك نسخة منها ليست بيانات</p>
+    </div>
+
+    <div class="topic-block fade-in">
+      <div class="topic-number">// استراتيجية 3-2-1</div>
+      <h3>قاعدة 3-2-1 للنسخ الاحتياطي</h3>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num" style="background:rgba(0,212,255,0.1);border-color:var(--accent);color:var(--accent)">3</div>
+          <div class="step-body">
+            <h4>3 نسخ من البيانات</h4>
+            <p>النسخة الأصلية + نسختان احتياطيتان على الأقل</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="background:rgba(0,255,157,0.1);border-color:var(--accent2);color:var(--accent2)">2</div>
+          <div class="step-body">
+            <h4>2 أنواع مختلفة من الوسائط</h4>
+            <p>مثل: قرص صلب محلي + تخزين سحابي</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="background:rgba(255,71,87,0.1);border-color:var(--danger);color:var(--danger)">1</div>
+          <div class="step-body">
+            <h4>1 نسخة خارج الموقع</h4>
+            <p>على خادم بعيد أو خدمة سحابية (AWS S3, Google Cloud)</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="topic-block green fade-in">
+      <div class="topic-number">// الأوامر العملية</div>
+      <h3>نسخ واسترجاع MySQL/PostgreSQL</h3>
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><div class="code-lang">Bash — MySQL Backup & Restore</div></div>
+        <pre><span class="cm"># ═══════════ MySQL ═══════════</span>
+
+<span class="cm"># نسخ احتياطي كامل</span>
+mysqldump -u root -p ecommerce_db > backup_$(date +%Y%m%d).sql
+
+<span class="cm"># نسخ احتياطي مضغوط</span>
+mysqldump -u root -p ecommerce_db | gzip > backup_$(date +%Y%m%d).sql.gz
+
+<span class="cm"># نسخ جداول محددة فقط</span>
+mysqldump -u root -p ecommerce_db users orders > selected_tables.sql
+
+<span class="cm"># استرجاع النسخة الاحتياطية</span>
+mysql -u root -p ecommerce_db < backup_20240101.sql
+
+<span class="cm"># ═══════════ PostgreSQL ═══════════</span>
+
+<span class="cm"># نسخ احتياطي</span>
+pg_dump -U postgres ecommerce_db > backup.sql
+
+<span class="cm"># نسخ binary (أسرع)</span>
+pg_dump -U postgres -Fc ecommerce_db > backup.dump
+
+<span class="cm"># استرجاع</span>
+pg_restore -U postgres -d ecommerce_db backup.dump
+
+<span class="cm"># ═══════════ أتمتة يومية (Cron) ═══════════</span>
+<span class="cm"># أضف في crontab -e</span>
+<span class="str">0 2 * * *</span> mysqldump -u app_user -p'password' ecommerce_db | gzip > /backups/db_$(date +\%Y\%m\%d).sql.gz
+
+<span class="cm"># رفع النسخة لـ AWS S3 تلقائياً</span>
+aws s3 cp /backups/ s3://my-db-backups/ --recursive</pre>
+      </div>
+    </div>
+
+    <div class="alert alert-danger fade-in">
+      <div class="alert-icon">🚨</div>
+      <p><strong>قاعدة ذهبية:</strong> النسخة الاحتياطية لا قيمة لها إذا لم تختبرها! قم بعملية استرجاع تجريبية كل شهر على بيئة اختبار للتأكد من صلاحيتها.</p>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ═══════════════════ SECTION 10 - PERFORMANCE ═══════════════════ -->
+  <section id="performance">
+    <div class="section-header fade-in">
+      <div class="section-tag">10 — الأداء</div>
+      <h2 class="section-title">تحسين الأداء</h2>
+      <p class="section-desc">اجعل قاعدة بياناتك سريعة كالبرق</p>
+    </div>
+
+    <div class="topic-block fade-in">
+      <div class="topic-number">// تحليل الاستعلامات</div>
+      <h3>EXPLAIN — فهم ما تفعله قاعدة البيانات</h3>
+      <div class="code-block">
+        <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><div class="code-lang">SQL — Query Analysis</div></div>
+        <pre><span class="cm">-- تحليل الاستعلام</span>
+<span class="kw">EXPLAIN ANALYZE SELECT</span> *
+<span class="kw">FROM</span> <span class="tb">orders</span>
+<span class="kw">WHERE</span> user_id = <span class="num">100</span> <span class="kw">AND</span> status = <span class="str">'paid'</span>;
+
+<span class="cm">-- ابحث عن: type = ALL (مشكلة!) vs ref/range (جيد)</span>
+<span class="cm">-- Extra: Using filesort (مشكلة!) vs Using index (جيد)</span>
+
+<span class="cm">-- إيجاد الاستعلامات البطيئة</span>
+<span class="kw">SET</span> GLOBAL slow_query_log = <span class="str">'ON'</span>;
+<span class="kw">SET</span> GLOBAL long_query_time = <span class="num">1</span>; <span class="cm">-- أكثر من ثانية</span>
+
+<span class="cm">-- تحليل الجدول وتحديث الإحصاءات</span>
+<span class="kw">ANALYZE TABLE</span> <span class="tb">orders</span>;
+<span class="kw">OPTIMIZE TABLE</span> <span class="tb">orders</span>;</pre>
+      </div>
+    </div>
+
+    <div class="topic-block orange fade-in">
+      <div class="topic-number">// نصائح الأداء</div>
+      <h3>أفضل 10 نصائح لتسريع قاعدة البيانات</h3>
+      <div class="two-col">
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <h4>لا تستخدم SELECT *</h4>
+              <p>اختر الأعمدة التي تحتاجها فقط. يقلل الحمل على الشبكة والذاكرة.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <h4>استخدم LIMIT دائماً</h4>
+              <p>لا تجلب مليون سجل إذا تحتاج 20 فقط.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <h4>أضف الفهارس الصحيحة</h4>
+              <p>على أعمدة WHERE و JOIN و ORDER BY.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <div class="step-body">
+              <h4>استخدم Connection Pooling</h4>
+              <p>لا تفتح اتصالاً جديداً مع كل استعلام.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">5</div>
+            <div class="step-body">
+              <h4>Cache النتائج المتكررة</h4>
+              <p>استخدم Redis لتخزين نتائج الاستعلامات الثقيلة مؤقتاً.</p>
+            </div>
+          </div>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">6</div>
+            <div class="step-body">
+              <h4>تجنب N+1 Query Problem</h4>
+              <p>جلب بيانات العلاقات في استعلام واحد بـ JOIN بدلاً من حلقة.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">7</div>
+            <div class="step-body">
+              <h4>Read Replicas</h4>
+              <p>وجّه استعلامات القراءة لخادم نسخة مستقل.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">8</div>
+            <div class="step-body">
+              <h4>Partitioning للجداول الكبيرة</h4>
+              <p>قسّم الجدول حسب التاريخ أو المنطقة الجغرافية.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">9</div>
+            <div class="step-body">
+              <h4>Denormalization مقصودة</h4>
+              <p>أحياناً تكرار بيانات يسرّع القراءة في الأنظمة الضخمة.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">10</div>
+            <div class="step-body">
+              <h4>ضبط إعدادات الخادم</h4>
+              <p>innodb_buffer_pool_size، max_connections حسب الخادم.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="code-block fade-in">
+      <div class="code-header"><div class="code-dots"><span></span><span></span><span></span></div><div class="code-lang">Node.js — Connection Pool + Redis Cache</div></div>
+      <pre><span class="kw">const</span> mysql = <span class="fn">require</span>(<span class="str">'mysql2/promise'</span>);
+<span class="kw">const</span> redis = <span class="fn">require</span>(<span class="str">'ioredis'</span>);
+
+<span class="cm">// Connection Pool</span>
+<span class="kw">const</span> pool = mysql.<span class="fn">createPool</span>({
+  host: <span class="str">'localhost'</span>,
+  user: <span class="str">'app_user'</span>,
+  password: process.env.DB_PASSWORD,
+  database: <span class="str">'ecommerce_db'</span>,
+  connectionLimit: <span class="num">10</span>,  <span class="cm">// أقصى اتصالات متزامنة</span>
+  waitForConnections: <span class="kw">true</span>,
+  ssl: { rejectUnauthorized: <span class="kw">true</span> }  <span class="cm">// TLS إجباري</span>
+});
+
+<span class="kw">const</span> cache = <span class="kw">new</span> <span class="fn">Redis</span>();
+
+<span class="cm">// دالة مع Cache</span>
+<span class="kw">async function</span> <span class="fn">getProducts</span>(categoryId) {
+  <span class="kw">const</span> cacheKey = <span class="str">`products:cat:${categoryId}`</span>;
+  
+  <span class="cm">// تحقق من الـ Cache أولاً</span>
+  <span class="kw">const</span> cached = <span class="kw">await</span> cache.<span class="fn">get</span>(cacheKey);
+  <span class="kw">if</span> (cached) <span class="kw">return</span> JSON.<span class="fn">parse</span>(cached);
+  
+  <span class="cm">// إذا مش موجود، اجلب من قاعدة البيانات</span>
+  <span class="kw">const</span> [rows] = <span class="kw">await</span> pool.<span class="fn">execute</span>(
+    <span class="str">'SELECT id, name, price FROM products WHERE category_id = ? AND is_active = 1'</span>,
+    [categoryId]
+  );
+  
+  <span class="cm">// احفظ في الـ Cache لمدة 5 دقائق</span>
+  <span class="kw">await</span> cache.<span class="fn">setex</span>(cacheKey, <span class="num">300</span>, JSON.<span class="fn">stringify</span>(rows));
+  <span class="kw">return</span> rows;
+}</pre>
+    </div>
+  </section>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">🗄️ DBGuide</div>
+  <p>دليل شامل لبناء وحماية قواعد البيانات</p>
+  <p style="margin-top:0.5rem;font-size:0.78rem;color:#3a5a7a">MySQL · PostgreSQL · MongoDB · Redis · Security · Performance</p>
+</footer>
+
+<script>
+  // Progress bar
+  window.addEventListener('scroll', () => {
+    const p = document.getElementById('progress');
+    const pct = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+    p.style.width = pct + '%';
+  });
+
+  // Fade-in on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.07 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
